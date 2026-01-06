@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juan David Vega | Automatización & Business Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0b;
+            --bg-secondary: #111113;
+            --bg-card: #18181b;
+            --text-primary: #fafafa;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            
+            /* CAMBIO: Color Principal Azul Mekanalisis */
+            --accent-cyan: #3b82f6; /* Azul brillante (Blue 500) en lugar de Cyan */
+            
+            --accent-purple: #a78bfa;
+            --accent-green: #4ade80;
+            --accent-orange: #fb923c;
+            --border-color: #27272a;
+            
+            /* CAMBIO: Glow ajustado al nuevo Azul */
+            --glow-cyan: rgba(59, 130, 246, 0.25);
+            
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-sans: 'Space Grotesk', sans-serif;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            /* Ajustado gradiente de fondo al nuevo tono azul sutil */
+            background-image: linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .gradient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .orb-1 { width: 600px; height: 600px; background: var(--accent-cyan); top: -200px; right: -200px; opacity: 0.15; }
+        .orb-2 { width: 400px; height: 400px; background: var(--accent-purple); bottom: 20%; left: -100px; opacity: 0.1; }
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            background: rgba(10, 10, 11, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+        .logo::before { content: '>'; animation: blink 1s step-end infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s;
+            font-family: var(--font-mono);
+        }
+        .nav-links a:hover { color: var(--accent-cyan); }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 6rem;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 4rem;
+            align-items: center;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            /* Fondo y borde del badge ajustados al azul */
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 100px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--accent-cyan);
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: slideIn 0.6s ease forwards;
+        }
+        .hero-badge::before {
+            content: '';
+            width: 8px; height: 8px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .hero-title {
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            font-weight: 700;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: slideIn 0.6s ease 0.1s forwards;
+        }
+        .hero-title .gradient-text {
+            background: linear-gradient(135deg, var(--accent-cyan) 0%, var(--accent-purple) 50%, var(--accent-orange) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-subtitle {
+            font-size: 1.35rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            opacity: 0;
+            animation: slideIn 0.6s ease 0.2s forwards;
+        }
+        .hero-description {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 550px;
+            margin-bottom: 2.5rem;
+            opacity: 0;
+            animation: slideIn 0.6s ease 0.3s forwards;
+        }
+        .hero-description strong { color: var(--accent-cyan); }
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            opacity: 0;
+            animation: slideIn 0.6s ease 0.4s forwards;
+        }
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 2rem;
+            background: var(--accent-cyan);
+            color: #ffffff; /* Texto blanco asegurado para el azul */
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px var(--glow-cyan);
+        }
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 2rem;
+            background: transparent;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .btn-secondary:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(59, 130, 246, 0.05);
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hero-profile {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            opacity: 0;
+            animation: slideIn 0.6s ease 0.5s forwards;
+        }
+        .profile-image {
+            width: 160px; height: 160px;
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            padding: 4px;
+        }
+        .profile-image img {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: var(--bg-card);
+        }
+        /* =====================================================
+           INSTRUCCIONES PARA INSERTAR TU FOTO:
+           1. Guarda tu foto en la misma carpeta que index.html
+           2. Renómbrala a: foto.jpg (o .png)
+           3. Busca en el HTML: src="REEMPLAZAR-POR-TU-FOTO.jpg"
+           4. Cambia por: src="foto.jpg"
+           
+           O usa una URL de imagen (imgur, etc):
+           src="https://i.imgur.com/tu-imagen.jpg"
+           ===================================================== */
+        .profile-name { font-size: 1.4rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .profile-role {
+            color: var(--accent-cyan);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+        .profile-location {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+        .problem-section { padding: 6rem 0; border-top: 1px solid var(--border-color); }
+        .problem-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+        .problem-content h2 { font-size: 2.25rem; font-weight: 700; margin-bottom: 1.5rem; line-height: 1.2; }
+        .problem-content h2 .highlight { color: var(--accent-orange); }
+        .problem-list { list-style: none; }
+        .problem-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+        .problem-list li:last-child { border-bottom: none; }
+        .problem-icon { color: var(--accent-orange); font-size: 1.25rem; }
+        .solution-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(167, 139, 250, 0.1) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 20px;
+            padding: 2.5rem;
+        }
+        .solution-card h3 { font-size: 1.5rem; margin-bottom: 1rem; color: var(--accent-cyan); }
+        .solution-card p { color: var(--text-secondary); margin-bottom: 1.5rem; }
+        .solution-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        .metric-item { text-align: center; padding: 1rem; background: rgba(0,0,0,0.3); border-radius: 12px; }
+        .metric-value { font-size: 1.75rem; font-weight: 700; color: var(--accent-green); }
+        .metric-label { font-size: 0.75rem; color: var(--text-muted); }
+        section { padding: 6rem 0; }
+        .section-header { margin-bottom: 4rem; }
+        .section-label {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .section-label::before { content: ''; width: 40px; height: 1px; background: var(--accent-cyan); }
+        .section-title { font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 700; letter-spacing: -0.02em; }
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; }
+        .service-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        .service-card:hover::before { transform: scaleX(1); }
+        .service-card:hover {
+            border-color: transparent;
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+        .service-icon {
+            width: 52px; height: 52px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.25rem;
+            font-size: 1.4rem;
+        }
+        .service-title { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.75rem; }
+        .service-description { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7; margin-bottom: 1.25rem; }
+        .service-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .service-tag {
+            padding: 0.25rem 0.75rem;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 100px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--accent-cyan);
+        }
+        .service-card.premium {
+            background: linear-gradient(135deg, rgba(167, 139, 250, 0.15) 0%, rgba(59, 130, 246, 0.1) 100%);
+            border-color: rgba(167, 139, 250, 0.3);
+        }
+        .service-card.premium .service-icon { background: linear-gradient(135deg, var(--accent-purple), var(--accent-orange)); }
+        .premium-badge {
+            position: absolute;
+            top: 1rem; right: 1rem;
+            padding: 0.25rem 0.75rem;
+            background: var(--accent-purple);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 600;
+            border-radius: 100px;
+            text-transform: uppercase;
+        }
+        .cases-grid { display: flex; flex-direction: column; gap: 2rem; }
+        .case-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            transition: all 0.4s ease;
+        }
+        .case-card:hover { border-color: var(--accent-cyan); box-shadow: 0 0 60px var(--glow-cyan); }
+        .case-visual {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .case-visual.gradient-1 { background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(59, 130, 246, 0.2) 100%); }
+        .case-visual.gradient-2 { background: linear-gradient(135deg, rgba(167, 139, 250, 0.2) 0%, rgba(251, 146, 60, 0.2) 100%); }
+        .case-visual.gradient-3 { background: linear-gradient(135deg, rgba(74, 222, 128, 0.2) 0%, rgba(59, 130, 246, 0.2) 100%); }
+        .case-flow { display: flex; flex-direction: column; gap: 0.5rem; }
+        .flow-step {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.6rem 1rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+        }
+        .flow-icon { font-size: 1.1rem; }
+        .flow-arrow { text-align: center; color: var(--accent-cyan); font-size: 1rem; }
+        .case-content { padding: 2rem; display: flex; flex-direction: column; justify-content: center; }
+        .case-category {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--accent-purple);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+        .case-title { font-size: 1.35rem; font-weight: 700; margin-bottom: 0.75rem; }
+        .case-description { color: var(--text-secondary); margin-bottom: 1.25rem; line-height: 1.6; font-size: 0.95rem; }
+        .case-results { display: flex; gap: 2rem; }
+        .result-value { font-size: 1.5rem; font-weight: 700; color: var(--accent-green); }
+        .result-label { font-size: 0.8rem; color: var(--text-muted); }
+        .airtecnica-section {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 3.5rem;
+            margin: 2rem 0;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+        .airtecnica-section::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), var(--accent-orange));
+        }
+        .airtecnica-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+        .airtecnica-content h2 { font-size: 1.75rem; margin-bottom: 1rem; }
+        .airtecnica-content h2 .company-name { color: var(--accent-cyan); }
+        .airtecnica-content > p { color: var(--text-secondary); font-size: 1.05rem; margin-bottom: 1.5rem; }
+        .opportunity-list { list-style: none; }
+        .opportunity-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        .opportunity-list li::before { content: '→'; color: var(--accent-cyan); font-weight: bold; }
+        .opportunity-list strong { color: var(--text-primary); }
+        .airtecnica-cta {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(167, 139, 250, 0.1) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+        }
+        .airtecnica-cta h3 { font-size: 1.35rem; margin-bottom: 0.75rem; }
+        .airtecnica-cta p { color: var(--text-secondary); margin-bottom: 1.25rem; font-size: 0.95rem; }
+        .contact-section { text-align: center; padding: 6rem 0; }
+        .contact-title { font-size: clamp(1.75rem, 4vw, 2.5rem); margin-bottom: 1rem; }
+        .contact-description { color: var(--text-secondary); font-size: 1.1rem; max-width: 500px; margin: 0 auto 2.5rem; }
+        .contact-buttons { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+        .btn-whatsapp { background: #25D366; color: white; }
+        .btn-whatsapp:hover { box-shadow: 0 10px 40px rgba(37, 211, 102, 0.3); }
+        .btn-calendly { background: var(--accent-purple); color: white; }
+        .btn-calendly:hover { box-shadow: 0 10px 40px rgba(167, 139, 250, 0.3); }
+        /* =====================================================
+           INSERTAR TU LINK DE CALENDLY:
+           Busca en el HTML: href="REEMPLAZAR-POR-TU-CALENDLY"
+           Cambia por tu URL: href="https://calendly.com/tu-usuario/30min"
+           ===================================================== */
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 2.5rem;
+            flex-wrap: wrap;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+        .contact-item { display: flex; align-items: center; gap: 0.5rem; color: var(--text-secondary); font-size: 0.9rem; }
+        .contact-item a { color: var(--accent-cyan); text-decoration: none; }
+        .contact-item a:hover { color: var(--text-primary); }
+        footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-family: var(--font-mono);
+        }
+        .fade-up { opacity: 0; transform: translateY(40px); transition: all 0.8s ease; }
+        .fade-up.visible { opacity: 1; transform: translateY(0); }
+        @media (max-width: 1024px) {
+            .hero-grid, .problem-grid, .airtecnica-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .hero-profile { max-width: 380px; margin: 0 auto; }
+        }
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .case-card { grid-template-columns: 1fr; }
+            .case-visual { min-height: 180px; }
+            .services-grid { grid-template-columns: 1fr; }
+            .hero-buttons, .contact-buttons { flex-direction: column; }
+            .btn-primary, .btn-secondary { width: 100%; justify-content: center; }
+            .airtecnica-section { padding: 2rem; }
+            .contact-info { flex-direction: column; gap: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="gradient-orb orb-1"></div>
+    <div class="gradient-orb orb-2"></div>
+
+    <nav>
+        <div class="nav-container">
+            <!-- Cambio solicitado: juandavid_data -> Mekanalisis -->
+            <a href="#" class="logo">Mekanalisis</a>
+            <ul class="nav-links">
+                <li><a href="#servicios">servicios()</a></li>
+                <li><a href="#casos">casos[]</a></li>
+                <li><a href="#airtecnica">propuesta</a></li>
+                <li><a href="#contacto">contacto</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <div class="hero-grid">
+                <div class="hero-content">
+                    <div class="hero-badge"><span>Disponible para proyectos</span></div>
+                    <h1 class="hero-title">
+                        <span class="gradient-text">Automatización</span> &<br>Business Intelligence
+                    </h1>
+                    <p class="hero-subtitle">Transformo tus datos operativos en decisiones estratégicas</p>
+                    <p class="hero-description">
+                        Especialista en automatizar procesos que <strong>consumen tiempo y generan errores</strong>. 
+                        Conecto tus sistemas, elimino tareas manuales y creo dashboards que realmente usarás.
+                    </p>
+                    <div class="hero-buttons">
+                        <!-- Cambio de mensaje de WhatsApp -->
+                        <a href="https://wa.me/573242225689?text=Hola%2C%20soy%20de%20%28nombre%20empresa%29%2C%20revis%C3%A9%20tu%20portafolio%20y%20me%20interesa%20conocer%20m%C3%A1s%20sobre%20%28que%20te%20interesa%29" class="btn-primary" target="_blank">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                            Hablemos por WhatsApp
+                        </a>
+                        <a href="#casos" class="btn-secondary">Ver casos de éxito</a>
+                    </div>
+                </div>
+                <div class="hero-profile">
+                    <div class="profile-image">
+                        <!-- REEMPLAZAR "REEMPLAZAR-POR-TU-FOTO.jpg" POR EL NOMBRE DE TU ARCHIVO DE FOTO -->
+                        <img src="foto.png" alt="Juan David Vega Zapata">
+                    </div>
+                    <h3 class="profile-name">Juan David Vega Zapata</h3>
+                    <p class="profile-role">Data Analyst & BI Specialist</p>
+                    <p class="profile-location">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        <a href="https://www.google.com/maps/search/?api=1&query=Calle+81+A+%23+80+47%2C+Robledo%2C+Medell%C3%ADn" target="_blank" style="color: inherit; text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='var(--accent-cyan)'" onmouseout="this.style.color='inherit'">Medellín, Colombia</a>
+                    </p>
+                    <div class="profile-stats">
+                        <div class="stat"><div class="stat-value">3+</div><div class="stat-label">Años en BI</div></div>
+                        <div class="stat"><div class="stat-value">13</div><div class="stat-label">Años exp.</div></div>
+                        <div class="stat"><div class="stat-value">50%</div><div class="stat-label">Ahorro tiempo</div></div>
+                        <div class="stat"><div class="stat-value">30%</div><div class="stat-label">Menos errores</div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="problem-section fade-up">
+            <div class="problem-grid">
+                <div class="problem-content">
+                    <h2>¿Tu equipo pierde tiempo en tareas <span class="highlight">repetitivas</span>?</h2>
+                    <ul class="problem-list">
+                        <li><span class="problem-icon">⏰</span><span>Horas descargando datos manualmente de diferentes sistemas</span></li>
+                        <li><span class="problem-icon">📊</span><span>Excel como "base de datos" que nadie entiende excepto quien lo creó</span></li>
+                        <li><span class="problem-icon">🔄</span><span>Copiar y pegar información entre plataformas cada semana</span></li>
+                        <li><span class="problem-icon">❌</span><span>Errores en reportes que se descubren cuando ya es tarde</span></li>
+                        <li><span class="problem-icon">📈</span><span>Datos valiosos que nunca se convierten en decisiones</span></li>
+                    </ul>
+                </div>
+                <div class="solution-card">
+                    <h3>La solución: Automatización inteligente</h3>
+                    <p>Conecto tus sistemas, automatizo la extracción de datos y creo dashboards que se actualizan solos.</p>
+                    <div class="solution-metrics">
+                        <div class="metric-item"><div class="metric-value">-50%</div><div class="metric-label">Tiempo reportes</div></div>
+                        <div class="metric-item"><div class="metric-value">-30%</div><div class="metric-label">Errores manuales</div></div>
+                        <div class="metric-item"><div class="metric-value">4h</div><div class="metric-label">Ahorro diario</div></div>
+                        <div class="metric-item"><div class="metric-value">24/7</div><div class="metric-label">Datos actualizados</div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="servicios">
+            <div class="section-header fade-up">
+                <p class="section-label">01 // Servicios</p>
+                <h2 class="section-title">¿Cómo puedo ayudarte?</h2>
+            </div>
+            <div class="services-grid">
+                <div class="service-card fade-up">
+                    <div class="service-icon">🔄</div>
+                    <h3 class="service-title">Automatización de Procesos</h3>
+                    <p class="service-description">Elimino tareas repetitivas que consumen horas. Desde consolidación de Excel hasta extracción automática de datos de cualquier sistema.</p>
+                    <div class="service-tags"><span class="service-tag">Python</span><span class="service-tag">Power Query</span><span class="service-tag">VBA</span></div>
+                </div>
+                <div class="service-card fade-up">
+                    <div class="service-icon">📊</div>
+                    <h3 class="service-title">Dashboards Power BI</h3>
+                    <p class="service-description">Dashboards interactivos que se actualizan automáticamente. Visualiza KPIs, tendencias y alertas en tiempo real.</p>
+                    <div class="service-tags"><span class="service-tag">Power BI Service</span><span class="service-tag">DAX</span><span class="service-tag">Dataflows</span></div>
+                </div>
+                <div class="service-card fade-up">
+                    <div class="service-icon">🔗</div>
+                    <h3 class="service-title">Integración de Sistemas</h3>
+                    <p class="service-description">Conecto tu CRM, ERP, SharePoint o cualquier sistema con bases de datos SQL y Power BI. Tus datos fluyen automáticamente.</p>
+                    <div class="service-tags"><span class="service-tag">APIs</span><span class="service-tag">SQL Server</span><span class="service-tag">ETL</span></div>
+                </div>
+                <div class="service-card premium fade-up">
+                    <span class="premium-badge">Premium</span>
+                    <div class="service-icon">🤖</div>
+                    <h3 class="service-title">IA + Power BI</h3>
+                    <p class="service-description">Integro inteligencia artificial con tus dashboards. Consulta tus datos con lenguaje natural y obtén respuestas instantáneas.</p>
+                    <div class="service-tags"><span class="service-tag">MCP</span><span class="service-tag">Copilot</span><span class="service-tag">NLP</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="casos">
+            <div class="section-header fade-up">
+                <p class="section-label">02 // Casos de éxito</p>
+                <h2 class="section-title">Resultados reales</h2>
+            </div>
+            <div class="cases-grid">
+                <div class="case-card fade-up">
+                    <div class="case-visual gradient-1">
+                        <div class="case-flow">
+                            <div class="flow-step"><span class="flow-icon">🏭</span><span>CRM Industrial</span></div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-step"><span class="flow-icon">⚡</span><span>API + Python (.bat)</span></div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-step"><span class="flow-icon">🗄️</span><span>SQL Server</span></div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-step"><span class="flow-icon">📊</span><span>Power BI (Auto)</span></div>
+                        </div>
+                    </div>
+                    <div class="case-content">
+                        <p class="case-category">Automatización + BI</p>
+                        <h3 class="case-title">Pipeline CRM → SQL → Power BI</h3>
+                        <p class="case-description">El CRM no se podía conectar a Power BI. Desarrollé un sistema que consume la API, alimenta SQL y Power BI se actualiza solo. Cero intervención.</p>
+                        <div class="case-results">
+                            <div class="result-item"><span class="result-value">100%</span><span class="result-label">automatizado</span></div>
+                            <div class="result-item"><span class="result-value">0</span><span class="result-label">errores manuales</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="case-card fade-up">
+                    <div class="case-visual gradient-2">
+                        <div class="case-flow">
+                            <div class="flow-step"><span class="flow-icon">🏢</span><span>8 Aseguradoras</span></div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-step"><span class="flow-icon">🐍</span><span>Python (descarga auto)</span></div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-step"><span class="flow-icon">📁</span><span>Consolidación</span></div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-step"><span class="flow-icon">📈</span><span>Reporte Comisiones</span></div>
+                        </div>
+                    </div>
+                    <div class="case-content">
+                        <p class="case-category">Automatización</p>
+                        <h3 class="case-title">Consolidación Multi-Plataforma</h3>
+                        <p class="case-description">Cierre de comisiones de 5 días a 2. Script que descarga de cada plataforma, unifica y genera el reporte automáticamente.</p>
+                        <div class="case-results">
+                            <div class="result-item"><span class="result-value">5→2</span><span class="result-label">días cierre</span></div>
+                            <div class="result-item"><span class="result-value">60%</span><span class="result-label">menos tiempo</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="case-card fade-up">
+                    <div class="case-visual gradient-3">
+                        <div class="case-flow">
+                            <div class="flow-step"><span class="flow-icon">☁️</span><span>SharePoint</span></div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-step"><span class="flow-icon">🔄</span><span>Power Query</span></div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-step"><span class="flow-icon">📊</span><span>Excel Dashboard</span></div>
+                            <div class="flow-arrow">↓</div>
+                            <div class="flow-step"><span class="flow-icon">⏰</span><span>Auto-refresh</span></div>
+                        </div>
+                    </div>
+                    <div class="case-content">
+                        <p class="case-category">BI + Automatización</p>
+                        <h3 class="case-title">SharePoint → Dashboard Automatizado</h3>
+                        <p class="case-description">Bases dispersas en SharePoint. Conecté todo vía Power Query con transformaciones automáticas. Dashboard que se actualiza con un clic.</p>
+                        <div class="case-results">
+                            <div class="result-item"><span class="result-value">1 clic</span><span class="result-label">actualización</span></div>
+                            <div class="result-item"><span class="result-value">15h</span><span class="result-label">ahorro semanal</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="airtecnica">
+            <div class="airtecnica-section fade-up">
+                <div class="airtecnica-grid">
+                    <div class="airtecnica-content">
+                        <h2>Propuesta para <span class="company-name">Airtécnica</span></h2>
+                        <p>Como empresa de ingeniería en climatización, ventilación y refrigeración, manejan datos técnicos valiosos que pueden transformarse en ventaja competitiva.</p>
+                        <ul class="opportunity-list">
+                            <li><strong>Automatizar reportes técnicos:</strong> Consolidar datos de equipos, mantenimientos y rendimiento sin trabajo manual</li>
+                            <li><strong>Dashboards operativos:</strong> Visualizar en tiempo real proyectos, inventario y métricas de servicio</li>
+                            <li><strong>Predicción inteligente:</strong> Usar IA para anticipar necesidades de mantenimiento</li>
+                            <li><strong>Integración de sistemas:</strong> Conectar su software actual (ERP, CRM, Excel) en un solo flujo</li>
+                            <li><strong>Consultas con lenguaje natural:</strong> "¿Cuántos mantenimientos pendientes hay?" → respuesta inmediata</li>
+                        </ul>
+                    </div>
+                    <div class="airtecnica-cta">
+                        <h3>¿Conversamos sobre su caso?</h3>
+                        <p>Sin compromiso, analicemos juntos qué procesos pueden optimizarse y qué resultados esperar.</p>
+                        <!-- Actualizado también el CTA de la sección Airtécnica para mantener consistencia con la plantilla solicitada,
+                             aunque sea específico de Airtécnica, el usuario pidió "el mensaje de wsp" como regla general. -->
+                        <a href="https://wa.me/573242225689?text=Hola%2C%20soy%20de%20%28nombre%20empresa%29%2C%20revis%C3%A9%20tu%20portafolio%20y%20me%20interesa%20conocer%20m%C3%A1s%20sobre%20%28que%20te%20interesa%29" class="btn-primary" target="_blank">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                            Agendar conversación
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contacto" class="contact-section">
+            <div class="section-header fade-up">
+                <p class="section-label">03 // Contacto</p>
+                <h2 class="contact-title">¿Listo para automatizar?</h2>
+            </div>
+            <p class="contact-description fade-up">Conversemos sobre cómo eliminar tareas manuales y convertir tus datos en decisiones.</p>
+            <div class="contact-buttons fade-up">
+                <!-- Actualizado mensaje de WhatsApp -->
+                <a href="https://wa.me/573242225689?text=Hola%2C%20soy%20de%20%28nombre%20empresa%29%2C%20revis%C3%A9%20tu%20portafolio%20y%20me%20interesa%20conocer%20m%C3%A1s%20sobre%20%28que%20te%20interesa%29" class="btn-primary btn-whatsapp" target="_blank">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                    WhatsApp
+                </a>
+                <!-- REEMPLAZAR "REEMPLAZAR-POR-TU-CALENDLY" POR TU LINK DE CALENDLY -->
+                <a href="https://calendly.com/mekanalisis/30min" class="btn-primary btn-calendly" target="_blank">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    Agendar reunión
+                </a>
+            </div>
+            <div class="contact-info fade-up">
+                <div class="contact-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    <!-- Cambio solicitado: vegazapata1@hotmail.com -> mekanalisis@gmail.com -->
+                    <a href="mailto:mekanalisis@gmail.com">mekanalisis@gmail.com</a>
+                </div>
+                <div class="contact-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                    <!-- Verificación: Enlace apunta correctamente a https://www.linkedin.com/in/juan-vega-zapata/ -->
+                    <a href="https://www.linkedin.com/in/juan-vega-zapata/" target="_blank">LinkedIn</a>
+                </div>
+                <div class="contact-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Calle+81+A+%23+80+47%2C+Robledo%2C+Medell%C3%ADn" target="_blank">Calle 81 A # 80 47, Robledo, Medellín</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <!-- Cambio solicitado: Footer actualizado a Mekanalisis 2026 -->
+        <p>© 2026 Mekanalisis // Juan David Vega Zapata. Hecho con ❤️ y muchos datos.</p>
+    </footer>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>
